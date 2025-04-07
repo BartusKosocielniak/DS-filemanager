@@ -2,9 +2,9 @@
 <div class="wrapper">
 	<dialog class="dialog-new-folder">
 		<h2>New folder name</h2>
-		<form action="" method="post">
+		<form action="/addFolder" method="post">
 			<div class="flex-input">
-				<input type="text" name="new-folder" id="new-folder" />
+				<input type="text" name="name" id="name" />
 			</div>
 			<div>
 				<button type="submit" class="button">Create</button>
@@ -15,13 +15,15 @@
 
 	<dialog class="dialog-new-file">
 		<h2>New file name</h2>
+		<form action="/addFile" method="post">		
 		<div class="flex-input">
-			<input type="text" name="new-file" id="new-file" />
+			<input type="text" name="name" id="name" />
 		</div>
 		<div>
 			<button type="submit" class="button">Create</button>
 			<button type="button" class="button dialog-new-file-cancel">Cancel</button>
 		</div>
+		</form>
 	</dialog>
 
 	<div class="aside">
