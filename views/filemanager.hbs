@@ -1,0 +1,74 @@
+<h1 class="second">File manager</h1>
+<div class="wrapper">
+	<dialog class="dialog-new-folder">
+		<h2>New folder name</h2>
+		<form action="" method="post">
+			<div class="flex-input">
+				<input type="text" name="new-folder" id="new-folder" />
+			</div>
+			<div>
+				<button type="submit" class="button">Create</button>
+				<button class="button dialog-new-folder-cancel" type="button">Cancel</button>
+			</div>
+		</form>
+	</dialog>
+
+	<dialog class="dialog-new-file">
+		<h2>New file name</h2>
+		<div class="flex-input">
+			<input type="text" name="new-file" id="new-file" />
+		</div>
+		<div>
+			<button type="submit" class="button">Create</button>
+			<button type="button" class="button dialog-new-file-cancel">Cancel</button>
+		</div>
+	</dialog>
+
+	<div class="aside">
+		<div class="add-new-folder-btn button">New folder</div>
+		<div class="add-new-file-btn button">New file</div>
+		<div class="upload">
+			<div class="select-files button">Select files to upload</div>
+			<div class="upload-files button">Upload</div>
+		</div>
+	</div>
+
+	<div class="main">
+		<div class="box-files">
+			<p>Folders</p>
+		</div>
+		<div class="box-files">
+			<p>Files</p>
+			<!-- wyswietlanie kolejnych komponentów -->
+		</div>
+	</div>
+</div>
+
+<script>
+	const dialogNewFolder = document.querySelector('.dialog-new-folder');
+	const dialogNewFile = document.querySelector('.dialog-new-file');
+
+	const openNewFolderBtn = document.querySelector('.add-new-folder-btn');
+	const closeNewFolderBtn = document.querySelector('.dialog-new-folder-cancel');
+
+	const openNewFileBtn = document.querySelector('.add-new-file-btn');
+	const closeNewFileBtn = document.querySelector('.dialog-new-file-cancel');
+
+	// Folder dialog
+	openNewFolderBtn.addEventListener("click", () => {
+		dialogNewFolder.showModal();
+	});
+
+	closeNewFolderBtn.addEventListener("click", () => {
+		dialogNewFolder.close();
+	});
+
+	// File dialog
+	openNewFileBtn.addEventListener("click", () => {
+		dialogNewFile.showModal();
+	});
+
+	closeNewFileBtn.addEventListener("click", () => {
+		dialogNewFile.close();
+	});
+</script>
