@@ -1,76 +1,77 @@
-<h1 class="second">File manager</h1>
-<div class="wrapper">
-	<dialog class="dialog-new-folder">
+<h1 class='second'>File manager</h1>
+<div class='wrapper'>
+	<dialog class='dialog-new-folder'>
 		<h2>New folder name</h2>
-		<form action="/addFolder" method="post">
-			<div class="flex-input">
-				<input type="text" name="name" id="name" />
+		<form action='/addFolder' method='post'>
+			<div class='flex-input'>
+				<input type='text' name='name' id='name' />
 			</div>
 			<div>
-				<button type="submit" class="button">Create</button>
-				<button class="button dialog-new-folder-cancel" type="button">Cancel</button>
+				<button type='submit' class='button'>Create</button>
+				<button class='button dialog-new-folder-cancel' type='button'>Cancel</button>
 			</div>
 		</form>
 	</dialog>
 
-	<dialog class="dialog-new-file">
+	<dialog class='dialog-new-file'>
 		<h2>New file name</h2>
-		<form action="/addFile" method="post">		
-		<div class="flex-input">
-			<input type="text" name="name" id="name" />
-		</div>
-		<div>
-			<button type="submit" class="button">Create</button>
-			<button type="button" class="button dialog-new-file-cancel">Cancel</button>
-		</div>
+		<form action='/addFile' method='post'>
+			<div class='flex-input'>
+				<input type='text' name='name' id='name' />
+			</div>
+			<div>
+				<button type='submit' class='button'>Create</button>
+				<button type='button' class='button dialog-new-file-cancel'>Cancel</button>
+			</div>
 		</form>
 	</dialog>
 
-	<div class="aside">
-		<div class="add-new-folder-btn button">New folder</div>
-		<div class="add-new-file-btn button">New file</div>
-		<div class="upload">
-			<div class="select-files button">Select files to upload</div>
-			<div class="upload-files button">Upload</div>
+	<div class='aside'>
+		<div class='add-new-folder-btn button'>New folder</div>
+		<div class='add-new-file-btn button'>New file</div>
+		<div class='upload'>
+			<div class='select-files button'>Select files to upload</div>
+			<div class='upload-files button'>Upload</div>
 		</div>
 	</div>
 
-	<div class="main">
-		<div class="box-files">
-			<p>Folders</p>
+	<div class='main'>
+		<div class='box-files'>
+			<div class='topbar'>
+				<h3>Folders</h3>
+			</div>
+			<div class="grid-container">
+			{{#each folders}}
+				<div class='item'>
+					{{this}}
+					<a href='/deleteFolder?name={{this}}'>delete folder</a>
+				</div>
+			{{/each}}
+			</div>
 		</div>
-		<div class="box-files">
-			<p>Files</p>
-			<!-- wyswietlanie kolejnych komponentów -->
+		<div class='box-files'>
+			<div class='topbar'>
+				<h3>Files</h3>
+			</div>
+			<div class="grid-container">
+			{{#each files}}
+				<div class='item'>
+					{{this}}
+					<a href='/deleteFile?name={{this}}'>delete folder</a>
+				</div>
+			{{/each}}
+			</div>
 		</div>
 	</div>
 </div>
 
 <script>
-	const dialogNewFolder = document.querySelector('.dialog-new-folder');
-	const dialogNewFile = document.querySelector('.dialog-new-file');
-
-	const openNewFolderBtn = document.querySelector('.add-new-folder-btn');
-	const closeNewFolderBtn = document.querySelector('.dialog-new-folder-cancel');
-
-	const openNewFileBtn = document.querySelector('.add-new-file-btn');
-	const closeNewFileBtn = document.querySelector('.dialog-new-file-cancel');
-
-	// Folder dialog
-	openNewFolderBtn.addEventListener("click", () => {
-		dialogNewFolder.showModal();
-	});
-
-	closeNewFolderBtn.addEventListener("click", () => {
-		dialogNewFolder.close();
-	});
-
-	// File dialog
-	openNewFileBtn.addEventListener("click", () => {
-		dialogNewFile.showModal();
-	});
-
-	closeNewFileBtn.addEventListener("click", () => {
-		dialogNewFile.close();
-	});
+	const dialogNewFolder = document.querySelector('.dialog-new-folder'); const dialogNewFile =
+	document.querySelector('.dialog-new-file'); const openNewFolderBtn = document.querySelector('.add-new-folder-btn');
+	const closeNewFolderBtn = document.querySelector('.dialog-new-folder-cancel'); const openNewFileBtn =
+	document.querySelector('.add-new-file-btn'); const closeNewFileBtn =
+	document.querySelector('.dialog-new-file-cancel'); // Folder dialog openNewFolderBtn.addEventListener("click", () => {
+	dialogNewFolder.showModal(); }); closeNewFolderBtn.addEventListener("click", () => { dialogNewFolder.close(); }); //
+	File dialog openNewFileBtn.addEventListener("click", () => { dialogNewFile.showModal(); });
+	closeNewFileBtn.addEventListener("click", () => { dialogNewFile.close(); });
 </script>
