@@ -66,12 +66,26 @@
 </div>
 
 <script>
-	const dialogNewFolder = document.querySelector('.dialog-new-folder'); const dialogNewFile =
-	document.querySelector('.dialog-new-file'); const openNewFolderBtn = document.querySelector('.add-new-folder-btn');
-	const closeNewFolderBtn = document.querySelector('.dialog-new-folder-cancel'); const openNewFileBtn =
-	document.querySelector('.add-new-file-btn'); const closeNewFileBtn =
-	document.querySelector('.dialog-new-file-cancel'); // Folder dialog openNewFolderBtn.addEventListener("click", () => {
-	dialogNewFolder.showModal(); }); closeNewFolderBtn.addEventListener("click", () => { dialogNewFolder.close(); }); //
-	File dialog openNewFileBtn.addEventListener("click", () => { dialogNewFile.showModal(); });
-	closeNewFileBtn.addEventListener("click", () => { dialogNewFile.close(); });
+	const dialogNewFolder = document.querySelector('.dialog-new-folder');
+	const dialogNewFile = document.querySelector('.dialog-new-file');
+	const openNewFolderBtn = document.querySelector('.add-new-folder-btn');
+	const closeNewFolderBtn = document.querySelector('.dialog-new-folder-cancel');
+	const openNewFileBtn = document.querySelector('.add-new-file-btn');
+	const closeNewFileBtn = document.querySelector('.dialog-new-file-cancel');
+
+	// Folder dialog
+	openNewFolderBtn.addEventListener("click", () => {
+		dialogNewFolder.showModal();
+	});
+	closeNewFolderBtn.addEventListener("click", () => {
+		dialogNewFolder.close();
+	});
+
+	// File dialog
+	openNewFileBtn.addEventListener("click", () => {
+		dialogNewFile.showModal();
+	});
+	closeNewFileBtn.addEventListener("click", () => {
+		dialogNewFile.close();
+	});
 </script>

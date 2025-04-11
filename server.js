@@ -72,7 +72,24 @@ app.post('/addFolder', (req, res) => {
 	res.redirect('/filemanager')
 })
 app.get('/deleteFolder', (req, res) => {
-    const filepath = path.join(__dirname, 'files', )
+    const filepath = path.join(__dirname, 'files', req.query.name)
+    console.log(filepath);
+    if (fs.existsSync(filepath)) {
+        fs.rmdir(filepath, (err) => {
+            if (err) throw err
+            console.log("nie ma ");
+        })
+    }
+    res.redirect('/filemanager')
+})
+app.get('/deleteFile', (req, res) => {
+    const filepath = path.join(__dirname, 'files', req.query.name)
+    console.log(filepath);
+    fs.unlink(filepath,  (err) =>{
+        if (err) throw err
+        console.log("czas 1: " + new Date().getMilliseconds());
+    })
+    res.redirect('/filemanager')
 })
 //to zawsze na końcu
 app.listen(PORT, function () {
