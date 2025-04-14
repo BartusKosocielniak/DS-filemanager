@@ -6,6 +6,7 @@ const PORT = 3000
 const path = require('path')
 const fs = require('fs')
 const hbs = require('express-handlebars')
+const formidable = require('formidable')
 app.use(
 	express.urlencoded({
 		extended: true,
@@ -91,8 +92,32 @@ app.get('/deleteFile', (req, res) => {
     })
     res.redirect('/filemanager')
 })
+app.post('/uploadFiles', (req, res) =>{
+    //nalezy wykonac rowniez obsluge tego jak doaadamy o tej samej nazwie oraz to ze byla rzeczywiosta nazwa pliku
+
+    let form = formidable({})
+
+	form.uploadDir = __dirname + '/files/' // folder do zapisu zdjęcia
+    form.keepExtensions = true   // zapis z rozszerzeniem pliku
+	form.multiples = true
+
+	form.parse(req, function (err, fields, files) {
+		console.log('----- przesłane pola z formularza ------')
+
+		console.log(fields)
+
+		console.log('----- przesłane formularzem pliki ------')
+
+		console.log(files)
+
+        res.redirect('/filemanager')
+        //JSON.stringify(obj) - wyswietl z tym zdj
+	})
+})
+
+
 //to zawsze na końcu
 app.listen(PORT, function () {
-
+    
 	console.log('start serwera na porcie ' + PORT)
 })

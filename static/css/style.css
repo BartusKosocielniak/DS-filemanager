@@ -48,6 +48,7 @@ body {
 .button:hover {
 	background-color: #4c50ff;
 }
+
 .box-files {
 	width: 80%;
 	padding: 40px;
@@ -95,7 +96,7 @@ dialog[open] {
 
 .box-files .grid-container {
 	display: grid;
-	grid-template-columns: repeat(4, 1fr); /* 4 kolumny */
+	grid-template-columns: repeat(3, minmax(0px, 50%)); /* 4 kolumny */
 	gap: 20px;
 	padding: 20px;
 	box-sizing: border-box;
@@ -106,4 +107,23 @@ dialog[open] {
 	padding: 20px;
 	text-align: center;
 	border-radius: 8px;
+	overflow: auto;
+}
+.btn-upload-files{
+	background-color: #999;
+}
+.btn-upload-files:hover{
+	background-color: #999;
+}
+.button{
+	cursor: pointer;
+}
+input[type='file']
+{
+	display: none;
+}
+.create-element, #uploadForm{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
 }
