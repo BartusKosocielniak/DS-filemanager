@@ -22,54 +22,73 @@ app.get('/', function (req, res) {
 })
 //do cz 2 mopzna dpdac po kolei do linku i na podstawie tego wyswietlac genialne
 
+
 app.get('/filemanager', function (req, res) {
 	const dirPath = path.join(__dirname, 'files')
 
-	fs.readdir(dirPath, async (err, files) => {
-		if (err) throw err
+	fs.readdir(dirPath, (err, files) => {
+		if (err) {
+			console.error(err)
+			return res.status(500).send('Błąd serwera')
+		}
 
 		const isDirectory = []
 		const noDirectory = []
 
-		const statPromises = files.map(file => {
-			return new Promise((resolve, reject) => {
-				fs.lstat(path.join(dirPath, file), (err, stats) => {
-					if (err) return reject(err)
-					if (stats.isDirectory()) {
-						isDirectory.push(file)
-					} else {
-						noDirectory.push(file)
-					}
-					resolve()
-				})
-			})
-		})
-
-		try {
-			await Promise.all(statPromises)
-
-			const context = {
+		if (files.length === 0) {
+			return res.render('filemanager.hbs', {
 				folders: isDirectory,
 				files: noDirectory,
-			}
-
-			console.log(context) // ✅ Teraz to pokazuje poprawne dane
-			res.render('filemanager.hbs', context)
-		} catch (error) {
-			console.error(error)
-			res.status(500).send('Błąd serwera')
+			})
 		}
+
+		let completed = 0
+
+		files.forEach(file => {
+			fs.lstat(path.join(dirPath, file), (err, stats) => {
+				if (err) {
+					console.error(err)
+					return res.status(500).send('Błąd serwera')
+				}
+
+				if (stats.isDirectory()) {
+					isDirectory.push(file)
+				} else {
+					noDirectory.push(file)
+				}
+				completed++
+				if(completed==files.length){
+					const context = {
+						folders: isDirectory,
+						files: noDirectory,
+					}
+					console.log(context)
+					res.render('filemanager.hbs', context)
+				}
+			})
+
+		})
 	})
+
 })
 
+
 app.post('/addFolder', (req, res) => {
-	const filepath = path.join(__dirname, 'files', req.body.name)
-	if (!fs.existsSync(filepath)) {
+	const filepath = path.join(__dirname, 'files')
+	if (!fs.existsSync(path.join(filepath,  req.body.name))) {
 		console.log('jest')
-		fs.mkdir(filepath, err => {
+		fs.mkdir(path.join(filepath,  req.body.name), err => {
 			if (err) throw err
 		})
 	}
+	else{
+
+		console.log('jest')
+		fs.mkdir(path.join(filepath, `${req.body.name}(1)`), err => {
+			if (err) throw err
+		})
+	}
+
 	res.redirect('/filemanager')
 })
 app.get('/deleteFolder', (req, res) => {
