@@ -95,55 +95,25 @@ app.get('/deleteFile', (req, res) => {
 app.post('/uploadFiles', (req, res) => {
 	//nalezy wykonac rowniez obsluge tego jak doaadamy o tej samej nazwie oraz to ze byla rzeczywiosta nazwa pliku
 
-	let form = formidable({})
+	let form = new formidable.IncomingForm();
+    form.uploadDir = path.join(__dirname, 'files');
+    form.keepExtensions = true; 
+    form.multiples = true;     
 
-	form.uploadDir = __dirname + '/files/' // folder do zapisu zdjęcia
-	form.keepExtensions = true // zapis z rozszerzeniem pliku
-	form.multiples = true
+    form.on('fileBegin', (field, file) => {
+        file.path = path.join(__dirname, 'files', file.name);
+    });
 
-	form.parse(req, function (err, fields, files) {
-        console.log('----- przesłane pola z formularza ------');
-        console.log(fields);
-      
-        console.log('----- przesłane formularzem pliki ------');
-        console.log(files);
-      
-        // Obsługa plików i sprawdzenie, czy plik o tej samej nazwie już istnieje
-        if (files && files.upload) {
-          let uploadedFiles = Array.isArray(files.upload) ? files.upload : [files.upload];
-      
-          uploadedFiles.forEach(file => {
-            const originalPath = file.path;
-            const originalName = file.name;
-            const uploadDir = form.uploadDir;
-      
-            let finalPath = path.join(uploadDir, originalName); // Początkowa ścieżka
-      
-            // Sprawdzamy, czy plik o tej samej nazwie już istnieje
-            let counter = 1;
-            let newName = originalName;
-      
-            // Jeśli plik już istnieje, dodajemy (1), (2), itd. do nazwy
-            while (fs.existsSync(path.join(uploadDir, newName))) {
-              const extname = path.extname(originalName); // Pobieranie rozszerzenia pliku
-              const basename = path.basename(originalName, extname); // Nazwa pliku bez rozszerzenia
-      
-              // Tworzymy nową nazwę pliku z numerem, np. "file(1).jpg"
-              newName = `${basename}(${counter})${extname}`;
-              counter++;
-            }
-      
-            finalPath = path.join(uploadDir, newName); // Ostateczna ścieżka z unikalną nazwą
-      
-            // Zmiana nazwy pliku na unikalną
-            fs.renameSync(originalPath, finalPath);
-      
-            console.log(`Plik zapisano jako: ${finalPath}`);
-          });
+
+    form.parse(req, function (err, fields, files) {
+        if (err) {
+            console.error("Błąd podczas uploadu:", err);
+            return res.status(500).json({ error: "Błąd podczas uploadu pliku." });
         }
-      
-        res.redirect('/filemanager');
-      });
+        console.log("Przesłane pola:", fields);
+        console.log("Przesłane pliki:", files);
+        res.redirect("/filemanager");
+    });
 })
 app.post('/addFile', (req, res) => {
 	const filepath = path.join(__dirname, 'files', req.body.name)
