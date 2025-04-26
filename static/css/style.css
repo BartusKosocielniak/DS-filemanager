@@ -103,6 +103,7 @@ dialog[open] {
 }
 
 .box-files .item {
+	display: flex;
 	background-color: #ecf0f1;
 	padding: 20px;
 	text-align: center;
@@ -114,6 +115,16 @@ dialog[open] {
 }
 .btn-upload-files:hover{
 	background-color: #999;
+}
+.svg-image{
+	display: flex;
+	justify-content: flex-end;
+}
+.item .file-name{
+	display: flex;
+	flex-grow: 1;
+	align-items: center;
+	justify-content: center;
 }
 .button{
 	cursor: pointer;

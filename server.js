@@ -7,6 +7,7 @@ const path = require('path')
 const fs = require('fs')
 const hbs = require('express-handlebars')
 const formidable = require('formidable')
+const SVG_IMAGE = ['css', 'html', 'jpg', 'png', 'text']
 app.use(
 	express.urlencoded({
 		extended: true,
@@ -15,7 +16,18 @@ app.use(
 app.use(express.static('static'))
 
 app.set('views', path.join(__dirname, 'views')) // ustalamy katalog views
-app.engine('hbs', hbs({ defaultLayout: 'main.hbs' })) // domyślny layout, potem można go zmienić
+app.engine('hbs', hbs({
+    defaultLayout: 'main.hbs' ,
+    helpers: {         
+        getFileExtension: function (filename) {
+			if (SVG_IMAGE.includes(filename.split('.').pop())) 
+			return filename.split('.').pop();
+			else
+			return 'new-file'
+        },
+
+    }
+}));
 app.set('view engine', 'hbs') // określenie nazwy silnika szablonów
 app.get('/', function (req, res) {
 	res.redirect('/filemanager')
@@ -74,23 +86,25 @@ app.get('/filemanager', function (req, res) {
 
 
 app.post('/addFolder', (req, res) => {
-	const filepath = path.join(__dirname, 'files')
-	if (!fs.existsSync(path.join(filepath,  req.body.name))) {
-		console.log('jest')
-		fs.mkdir(path.join(filepath,  req.body.name), err => {
-			if (err) throw err
-		})
-	}
-	else{
+    const basePath = path.join(__dirname, 'files');
+    const baseName = req.body.name;
+    let folderName = baseName;
+    let folderPath = path.join(basePath, folderName);
+    let counter = 1;
 
-		console.log('jest')
-		fs.mkdir(path.join(filepath, `${req.body.name}(1)`), err => {
-			if (err) throw err
-		})
-	}
 
-	res.redirect('/filemanager')
-})
+    while (fs.existsSync(folderPath)) {
+        folderName = `${baseName}(${counter})`;
+        folderPath = path.join(basePath, folderName);
+        counter++;
+    }
+
+    fs.mkdir(folderPath, err => {
+        if (err) throw err;
+    });
+
+    res.redirect('/filemanager');
+});
 app.get('/deleteFolder', (req, res) => {
 	const filepath = path.join(__dirname, 'files', req.query.name)
 	console.log(filepath)
@@ -112,17 +126,35 @@ app.get('/deleteFile', (req, res) => {
 	res.redirect('/filemanager')
 })
 app.post('/uploadFiles', (req, res) => {
-	//nalezy wykonac rowniez obsluge tego jak doaadamy o tej samej nazwie oraz to ze byla rzeczywiosta nazwa pliku
+    const uploadDir = path.join(__dirname, 'files');
 
-	let form = new formidable.IncomingForm();
-    form.uploadDir = path.join(__dirname, 'files');
-    form.keepExtensions = true; 
-    form.multiples = true;     
+    let form = new formidable.IncomingForm();
+    form.uploadDir = uploadDir;
+    form.keepExtensions = true;
+    form.multiples = true;
 
     form.on('fileBegin', (field, file) => {
-        file.path = path.join(__dirname, 'files', file.name);
-    });
+        let originalName = file.name;
+        let filePath = path.join(uploadDir, originalName);
 
+        if (fs.existsSync(filePath)) {
+
+            const ext = path.extname(originalName); // np. .jpg
+            const nameWithoutExt = path.basename(originalName, ext); // nazwa
+            let counter = 1;
+
+
+            while (fs.existsSync(path.join(uploadDir, `${nameWithoutExt}(${counter})${ext}`))) {
+                counter++;
+            }
+
+
+            file.path = path.join(uploadDir, `${nameWithoutExt}(${counter})${ext}`);
+        } else {
+
+            file.path = filePath;
+        }
+    });
 
     form.parse(req, function (err, fields, files) {
         if (err) {
@@ -133,18 +165,38 @@ app.post('/uploadFiles', (req, res) => {
         console.log("Przesłane pliki:", files);
         res.redirect("/filemanager");
     });
-})
+});
 app.post('/addFile', (req, res) => {
-	const filepath = path.join(__dirname, 'files', req.body.name)
+    const basePath = path.join(__dirname, 'files');
+    const baseName = req.body.name;
 
-	fs.writeFile(filepath, 'nic :)', err => {
-		if (err) throw err
-		console.log('plik nadpisany')
-	})
-	res.redirect('/filemanager')
-})
+    const ext = path.extname(baseName); 
+    const nameWithoutExt = path.basename(baseName, ext);
 
-//to zawsze na końcu
-app.listen(PORT, function () {
-	console.log('start serwera na porcie ' + PORT)
-})
+    let fileName = baseName;
+    let filePath = path.join(basePath, fileName);
+    let counter = 1;
+
+
+    while (fs.existsSync(filePath)) {
+        fileName = `${nameWithoutExt}(${counter})${ext}`;
+        filePath = path.join(basePath, fileName);
+        counter++;
+    }
+
+    fs.writeFile(filePath, 'nic :)', err => {
+        if (err) throw err;
+        console.log('Plik zapisany:', fileName);
+    });
+
+    res.redirect('/filemanager');
+});
+
+// //to zawsze na końcu
+// app.listen(PORT, function () {
+// 	console.log('start serwera na porcie ' + PORT)
+// })
+// const PORT = 3000;
+app.listen(PORT, '0.0.0.0', () => {
+	console.log(`Serwer działa na porcie ${PORT}`);
+});

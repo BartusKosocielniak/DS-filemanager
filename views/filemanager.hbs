@@ -1,4 +1,4 @@
-<h1 class='second'>File manager</h1>
+<h1 class='second'>File manager cz.1</h1>
 <div class='wrapper'>
 	<dialog class='dialog-new-folder'>
 		<h2>New folder name</h2>
@@ -50,8 +50,13 @@
 			<div class='grid-container'>
 				{{#each folders}}
 					<div class='item'>
+						<div class="svg-image">
+						<img src="/svg/file-directory-svgrepo-com.svg" alt="Ikona" width="50" height="50" />
+						</div>
+						<div class="file-name">
 						{{this}}
-						<a href='/deleteFolder?name={{this}}'>delete folder</a>
+						<a href='/deleteFolder?name={{this}}'>[x]</a>
+						</div>
 					</div>
 				{{/each}}
 			</div>
@@ -63,8 +68,14 @@
 			<div class='grid-container'>
 				{{#each files}}
 					<div class='item'>
+						<div class="svg-image">
+						<img src="/svg/{{getFileExtension this}}-svgrepo-com.svg" alt="Ikona" width="50" height="50" />
+						 {{!-- {{getFileExtension this}} --}}
+						</div>
+						<div class="file-name">
 						{{this}}
-						<a href='/deleteFile?name={{this}}'>delete file</a>
+						<a href='/deleteFile?name={{this}}'>[x]</a>
+						</div>
 					</div>
 				{{/each}}
 			</div>
