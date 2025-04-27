@@ -1,10 +1,18 @@
 <h1 class='second'>File manager cz.1</h1>
+{{!-- <p>{{root}} </p> --}}
+<a href="/">home</a>
+{{#each paths}}
+->
+  <a href="/filemanager?name={{this.path}}">{{this.name}}</a>
+
+{{/each}}
 <div class='wrapper'>
 	<dialog class='dialog-new-folder'>
 		<h2>New folder name</h2>
 		<form action='/addFolder' method='post'>
 			<div class='flex-input'>
 				<input type='text' name='name' id='name' />
+				<input type="hidden" name="root" id="root" value="{{root}}" />
 			</div>
 			<div>
 				<button type='submit' class='button'>Create</button>
@@ -18,10 +26,24 @@
 		<form action='/addFile' method='post'>
 			<div class='flex-input'>
 				<input type='text' name='name' id='name' />
+				<input type="hidden" name="root" id="root" value="{{root}}" />
 			</div>
 			<div>
 				<button type='submit' class='button'>Create</button>
 				<button type='button' class='button dialog-new-file-cancel'>Cancel</button>
+			</div>
+		</form>
+	</dialog>
+	<dialog class='dialog-rename-folder'>
+		<h2>Rename folder name</h2>
+		<form action='/renameFolder' method='post'>
+			<div class='flex-input'>
+				<input type='text' name='name' id='name' />
+				<input type="hidden" name="root" id="root" value="{{root}}" />
+			</div>
+			<div>
+				<button type='submit' class='button'>Rename</button>
+				<button type='button' class='button dialog-rename-folder-cancel'>Cancel</button>
 			</div>
 		</form>
 	</dialog>
@@ -30,10 +52,12 @@
 		<div class="create-element">
 			<button class='add-new-folder-btn button'>New folder</button>
 			<button class='add-new-file-btn button'>New file</button>
+			<button class='rename-folder button'>Rename folder</button>
 		</div>
 		<div class='upload'>
 			<form id='uploadForm' method='POST' action='/uploadFiles' enctype='multipart/form-data'>
 				<input type='file' id='fileInput' name='files' multiple />
+				<input type="hidden" name="root" id="root" value="{{root}}" />
 				<button type='button' class="btn-select-files button">Select files to upload</button>
 				<button type='submit' disabled class="btn-upload-files button">upload</button>
 			</form>
@@ -54,8 +78,13 @@
 						<img src="/svg/file-directory-svgrepo-com.svg" alt="Ikona" width="50" height="50" />
 						</div>
 						<div class="file-name">
-						{{this}}
-						<a href='/deleteFolder?name={{this}}'>[x]</a>
+						{{!-- <form action="/filemanager?name="></form> --}}
+						{{!-- {{this}} --}}
+						{{!-- przerob --}}
+						{{!-- {{../root}} --}}
+						<a href="/filemanager?name={{../root}}/{{this}}">{{this}}</a>
+						{{!-- <a href='/deleteFolder?name={{../root}}'>[x]</a> --}}
+						<a href='/deleteFolder?name={{../root}}/{{this}}'>[x]</a>
 						</div>
 					</div>
 				{{/each}}
@@ -71,10 +100,13 @@
 						<div class="svg-image">
 						<img src="/svg/{{getFileExtension this}}-svgrepo-com.svg" alt="Ikona" width="50" height="50" />
 						 {{!-- {{getFileExtension this}} --}}
+
 						</div>
 						<div class="file-name">
 						{{this}}
-						<a href='/deleteFile?name={{this}}'>[x]</a>
+						{{!-- przerob --}}
+						{{!-- <a href='/deleteFile?name={{../root}}'>[x]</a> --}}
+						<a href='/deleteFile?name={{../root}}/{{this}}'>[x]</a>
 						</div>
 					</div>
 				{{/each}}
@@ -86,12 +118,16 @@
 <script>
   const dialogNewFolder = document.querySelector('.dialog-new-folder');
   const dialogNewFile = document.querySelector('.dialog-new-file');
+  const dialogRenameFolder = document.querySelector('.dialog-rename-folder');
 
   const openNewFolderBtn = document.querySelector('.add-new-folder-btn');
   const closeNewFolderBtn = document.querySelector('.dialog-new-folder-cancel');
 
   const openNewFileBtn = document.querySelector('.add-new-file-btn');
   const closeNewFileBtn = document.querySelector('.dialog-new-file-cancel');
+
+  const openRenameFolder = document.querySelector('.rename-folder');
+  const closeRenameFolder = document.querySelector('.dialog-rename-folder-cancel');
 
   // Otwórz dialog tworzenia folderu
   openNewFolderBtn.addEventListener("click", () => {
@@ -111,6 +147,15 @@
   // Zamknij dialog tworzenia pliku
   closeNewFileBtn.addEventListener("click", () => {
     dialogNewFile.close();
+  });
+
+  openRenameFolder.addEventListener("click", () => {
+    dialogRenameFolder.showModal();
+  });
+
+  // Zamknij dialog tworzenia pliku
+  closeRenameFolder.addEventListener("click", () => {
+    dialogRenameFolder.close();
   });
 
 
