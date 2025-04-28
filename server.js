@@ -7,7 +7,7 @@ const path = require('path')
 const fs = require('fs')
 const hbs = require('express-handlebars')
 const formidable = require('formidable')
-const SVG_IMAGE = ['css', 'html', 'jpg', 'png', 'text']
+const SVG_IMAGE = ['css', 'html', 'jpg', 'png', 'txt']
 let current_path = ''
 const archiver = require('archiver');
 app.use(
@@ -17,7 +17,7 @@ app.use(
 )
 app.use(express.static('static'))
 
-app.set('views', path.join(__dirname, 'views')) // ustalamy katalog views
+app.set('views', path.join(__dirname, 'views'))
 app.engine(
 	'hbs',
 	hbs({
@@ -30,7 +30,7 @@ app.engine(
 		},
 	})
 )
-app.set('view engine', 'hbs') // określenie nazwy silnika szablonów
+app.set('view engine', 'hbs')
 app.get('/', function (req, res) {
 	res.redirect('/filemanager')
 })
@@ -39,7 +39,7 @@ app.get('/', function (req, res) {
 app.get('/filemanager', function (req, res) {
 	let dirPath = ''
 	let currentPath = ''
-	console.log('kurwa' + req.query.name)
+	// console.log('kurwa' + req.query.name)
 	if (req.query.name != undefined) {
 		current_path = req.query.name
 		dirPath = path.join(__dirname, 'files', req.query.name)
@@ -64,7 +64,7 @@ app.get('/filemanager', function (req, res) {
 			let currentPathPart = ''
 
 			for (let i = 1; i < parts.length; i++) {
-				currentPathPart += (i === 0 ? '' : '/') + parts[i] // dodajemy slash przed każdą częścią poza pierwszą
+				currentPathPart += (i === 0 ? '' : '/') + parts[i] 
 				paths.push({ name: parts[i], path: currentPathPart })
 			}
 			return res.render('filemanager.hbs', {
@@ -96,7 +96,7 @@ app.get('/filemanager', function (req, res) {
 					let currentPathPart = ''
 
 					for (let i = 1; i < parts.length; i++) {
-						currentPathPart += (i === 0 ? '' : '/') + parts[i] // dodajemy slash przed każdą częścią poza pierwszą
+						currentPathPart += (i === 0 ? '' : '/') + parts[i]
 						paths.push({ name: parts[i], path: currentPathPart })
 					}
 					const context = {
@@ -163,56 +163,50 @@ app.get('/downloadFile', (req, res) => {
 	const filepath = path.join(__dirname, 'files', req.query.name);
 
 	if (fs.existsSync(filepath)) {
-		// Rozpocznij pobieranie pliku
 		res.download(filepath, (err) => {
 			if (err) {
 				console.error('Błąd podczas pobierania pliku:', err);
-				return res.status(500).send('Błąd podczas pobierania pliku.'); // Zwróć błąd, jeśli wystąpił problem
+				return res.status(500).send('Błąd podczas pobierania pliku.'); 
 			}
-			// Po zakończeniu pobierania pliku, wykonaj przekierowanie
-			// const redirectPath = path.dirname(req.query.name);
-			// res.redirect(`/filemanager?name=${redirectPath}`);	
 		});
 	} else {
-		// Jeśli plik nie istnieje, zwróć błąd 404
 		res.status(404).send('Plik nie istnieje.');
 	}
 });
 app.get('/zipFolder', (req, res) => { 
 	const folderPath = path.join(__dirname, 'files', req.query.name);
 
-	// Sprawdzenie, czy folder istnieje
 	if (fs.existsSync(folderPath) && fs.lstatSync(folderPath).isDirectory()) {
-		// Ustawienie odpowiednich nagłówków HTTP do wysyłania pliku ZIP
+		
 		res.setHeader('Content-Type', 'application/zip');
 		res.setHeader('Content-Disposition', `attachment; filename="${req.query.name}.zip"`);
 
-		// Tworzenie strumienia wyjściowego
+
 		const archive = archiver('zip', {
-			zlib: { level: 9 } // Ustawienie maksymalnego poziomu kompresji
+			zlib: { level: 9 } 
 		});
 
-		// Po zakończeniu generowania ZIP zamknięcie odpowiedzi HTTP
+
 		archive.on('end', function () {
 			console.log('Zakończono generowanie ZIP');
 		});
 
-		// Obsługa błędów archiwizacji
+
 		archive.on('error', function (err) {
 			console.error('Błąd podczas archiwizacji:', err);
 			return res.status(500).send('Błąd podczas tworzenia archiwum ZIP.');
 		});
 
-		// Połącz strumień odpowiedzi z archiwum
+
 		archive.pipe(res);
 
-		// Dodaj folder do archiwum
+
 		archive.directory(folderPath, false);
 
-		// Rozpocznij archiwizację
+
 		archive.finalize();
 	} else {
-		// Jeśli folder nie istnieje, zwróć błąd 404
+
 		res.status(404).send('Folder nie istnieje.');
 	}
 });
@@ -231,8 +225,8 @@ app.post('/uploadFiles', (req, res) => {
 		let filePath = path.join(uploadDir, originalName)
 
 		if (fs.existsSync(filePath)) {
-			const ext = path.extname(originalName) // np. .jpg
-			const nameWithoutExt = path.basename(originalName, ext) // nazwa
+			const ext = path.extname(originalName)
+			const nameWithoutExt = path.basename(originalName, ext) 
 			let counter = 1
 
 			while (fs.existsSync(path.join(uploadDir, `${nameWithoutExt}(${counter})${ext}`))) {
@@ -283,12 +277,12 @@ app.post('/addFile', (req, res) => {
 
 app.post('/renameFolder', (req, res) => {
 	const basePath = path.join(__dirname, 'files')
-	const root = req.body.root // Ścieżka obecnego folderu (względem "files")
-	const newFolderName = req.body.name // Nowa nazwa folderu
+	const root = req.body.root 
+	const newFolderName = req.body.name 
 
 	const oldPath = path.join(basePath, root)
 	const parentPath = path.dirname(root)
-	const newPath = path.join(basePath, parentPath, newFolderName) // po prostu do parenta dołącz nową nazwę
+	const newPath = path.join(basePath, parentPath, newFolderName)
 
 	if (!fs.existsSync(newPath)) {
 		fs.rename(oldPath, newPath, err => {
