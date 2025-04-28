@@ -1,4 +1,4 @@
-<h1 class='second'>File manager cz.1</h1>
+<h1 class='second'>File manager cz.2</h1>
 {{!-- <p>{{root}} </p> --}}
 <a href="/">home</a>
 {{#each paths}}
@@ -52,7 +52,9 @@
 		<div class="create-element">
 			<button class='add-new-folder-btn button'>New folder</button>
 			<button class='add-new-file-btn button'>New file</button>
+			{{#if paths}}
 			<button class='rename-folder button'>Rename folder</button>
+			{{/if}}
 		</div>
 		<div class='upload'>
 			<form id='uploadForm' method='POST' action='/uploadFiles' enctype='multipart/form-data'>
@@ -84,7 +86,8 @@
 						{{!-- {{../root}} --}}
 						<a href="/filemanager?name={{../root}}/{{this}}">{{this}}</a>
 						{{!-- <a href='/deleteFolder?name={{../root}}'>[x]</a> --}}
-						<a href='/deleteFolder?name={{../root}}/{{this}}'>[x]</a>
+						<a href="/deleteFolder?name={{../root}}/{{this}}">[x]</a>
+						<a href="/zipFolder?name={{../root}}/{{this}}">[v]</a>
 						</div>
 					</div>
 				{{/each}}
@@ -107,6 +110,7 @@
 						{{!-- przerob --}}
 						{{!-- <a href='/deleteFile?name={{../root}}'>[x]</a> --}}
 						<a href='/deleteFile?name={{../root}}/{{this}}'>[x]</a>
+						<a href='/downloadFile?name={{../root}}/{{this}}'>[v]</a>
 						</div>
 					</div>
 				{{/each}}

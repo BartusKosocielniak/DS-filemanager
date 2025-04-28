@@ -8,7 +8,8 @@ const fs = require('fs')
 const hbs = require('express-handlebars')
 const formidable = require('formidable')
 const SVG_IMAGE = ['css', 'html', 'jpg', 'png', 'text']
-let current_path = ' '
+let current_path = ''
+const archiver = require('archiver');
 app.use(
 	express.urlencoded({
 		extended: true,
@@ -104,7 +105,7 @@ app.get('/filemanager', function (req, res) {
 						root: currentPath.replace(/\/{2,}/g, '/'),
 						paths: paths,
 					}
-					console.log(context)
+					// console.log(context)
 					res.render('filemanager.hbs', context)
 				}
 			})
@@ -136,27 +137,86 @@ app.get('/deleteFolder', (req, res) => {
 	const filepath = path.join(__dirname, 'files', req.query.name)
 	console.log(filepath)
 	if (fs.existsSync(filepath)) {
-		fs.rmdir(filepath, { recursive: true }, err => {
+		fs.rm(filepath, { recursive: true }, err => {
 			// <--- recursive żeby folder z plikami też się usunął
 			if (err) throw err
-			console.log('Folder usunięty')
+			// console.log('Folder usunięty')
 		})
 	}
-	const redirectPath = path.dirname(req.query.name) === '.' ? '' : path.dirname(req.query.name)
+	const redirectPath = path.dirname(req.query.name)
 	res.redirect(`/filemanager?name=${redirectPath}`)
 })
 app.get('/deleteFile', (req, res) => {
 	const filepath = path.join(__dirname, 'files', req.query.name)
-	console.log(filepath)
+	// console.log(filepath)
 	if (fs.existsSync(filepath)) {
 		fs.unlink(filepath, err => {
 			if (err) throw err
-			console.log('Plik usunięty')
+			// console.log('Plik usunięty')
 		})
 	}
-	const redirectPath = path.dirname(req.query.name) === '.' ? '' : path.dirname(req.query.name)
+	const redirectPath = path.dirname(req.query.name)
 	res.redirect(`/filemanager?name=${redirectPath}`)
 })
+
+app.get('/downloadFile', (req, res) => {
+	const filepath = path.join(__dirname, 'files', req.query.name);
+
+	if (fs.existsSync(filepath)) {
+		// Rozpocznij pobieranie pliku
+		res.download(filepath, (err) => {
+			if (err) {
+				console.error('Błąd podczas pobierania pliku:', err);
+				return res.status(500).send('Błąd podczas pobierania pliku.'); // Zwróć błąd, jeśli wystąpił problem
+			}
+			// Po zakończeniu pobierania pliku, wykonaj przekierowanie
+			// const redirectPath = path.dirname(req.query.name);
+			// res.redirect(`/filemanager?name=${redirectPath}`);	
+		});
+	} else {
+		// Jeśli plik nie istnieje, zwróć błąd 404
+		res.status(404).send('Plik nie istnieje.');
+	}
+});
+app.get('/zipFolder', (req, res) => { 
+	const folderPath = path.join(__dirname, 'files', req.query.name);
+
+	// Sprawdzenie, czy folder istnieje
+	if (fs.existsSync(folderPath) && fs.lstatSync(folderPath).isDirectory()) {
+		// Ustawienie odpowiednich nagłówków HTTP do wysyłania pliku ZIP
+		res.setHeader('Content-Type', 'application/zip');
+		res.setHeader('Content-Disposition', `attachment; filename="${req.query.name}.zip"`);
+
+		// Tworzenie strumienia wyjściowego
+		const archive = archiver('zip', {
+			zlib: { level: 9 } // Ustawienie maksymalnego poziomu kompresji
+		});
+
+		// Po zakończeniu generowania ZIP zamknięcie odpowiedzi HTTP
+		archive.on('end', function () {
+			console.log('Zakończono generowanie ZIP');
+		});
+
+		// Obsługa błędów archiwizacji
+		archive.on('error', function (err) {
+			console.error('Błąd podczas archiwizacji:', err);
+			return res.status(500).send('Błąd podczas tworzenia archiwum ZIP.');
+		});
+
+		// Połącz strumień odpowiedzi z archiwum
+		archive.pipe(res);
+
+		// Dodaj folder do archiwum
+		archive.directory(folderPath, false);
+
+		// Rozpocznij archiwizację
+		archive.finalize();
+	} else {
+		// Jeśli folder nie istnieje, zwróć błąd 404
+		res.status(404).send('Folder nie istnieje.');
+	}
+});
+
 
 app.post('/uploadFiles', (req, res) => {
 	const uploadDir = path.join(__dirname, 'files', current_path)
@@ -190,8 +250,8 @@ app.post('/uploadFiles', (req, res) => {
 			console.error('Błąd podczas uploadu:', err)
 			return res.status(500).json({ error: 'Błąd podczas uploadu pliku.' })
 		}
-		console.log('Przesłane pola:', fields)
-		console.log('Przesłane pliki:', files)
+		// console.log('Przesłane pola:', fields)
+		// console.log('Przesłane pliki:', files)
 		res.redirect(`/filemanager?name=${current_path}`)
 	})
 })
@@ -215,7 +275,7 @@ app.post('/addFile', (req, res) => {
 
 	fs.writeFile(filePath, 'nic :)', err => {
 		if (err) throw err
-		console.log('Plik zapisany:', fileName)
+		// console.log('Plik zapisany:', fileName)
 	})
 
 	res.redirect(`/filemanager?name=${req.body.root}`)
@@ -236,7 +296,10 @@ app.post('/renameFolder', (req, res) => {
 				console.error(err)
 				return res.status(500).send('Błąd podczas zmiany nazwy folderu')
 			}
-			res.redirect(`/filemanager?name=${parentPath.replace(/\/{2,}/g, '/')}/${newFolderName}`)
+				const redirect = `/filemanager?name=${parentPath.replace(/\/{2,}/g, '/')}/${newFolderName}`
+				console.log(redirect);
+				console.log(redirect.replace(/\/{2,}/g, '/'));
+				res.redirect(redirect.replace(/\/{2,}/g, '/'))
 		})
 	} else {
 		res.status(400).send('Folder o podanej nazwie już istnieje')
