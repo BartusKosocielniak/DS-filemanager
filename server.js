@@ -64,7 +64,7 @@ app.get('/filemanager', function (req, res) {
 			let currentPathPart = ''
 
 			for (let i = 1; i < parts.length; i++) {
-				currentPathPart += (i === 0 ? '' : '/') + parts[i] 
+				currentPathPart += (i === 0 ? '' : '/') + parts[i]
 				paths.push({ name: parts[i], path: currentPathPart })
 			}
 			return res.render('filemanager.hbs', {
@@ -144,7 +144,15 @@ app.get('/deleteFolder', (req, res) => {
 		})
 	}
 	const redirectPath = path.dirname(req.query.name)
-	res.redirect(`/filemanager?name=${redirectPath}`)
+	//mozna to lepeij
+	if (current_path.length === 1) {
+		res.redirect(`/filemanager`)
+
+	}
+	else {
+		console.log("xcd" + current_path)
+		res.redirect(`/filemanager?name=${redirectPath}`)
+	}
 })
 app.get('/deleteFile', (req, res) => {
 	const filepath = path.join(__dirname, 'files', req.query.name)
@@ -156,7 +164,15 @@ app.get('/deleteFile', (req, res) => {
 		})
 	}
 	const redirectPath = path.dirname(req.query.name)
-	res.redirect(`/filemanager?name=${redirectPath}`)
+	//mozna to lepeij
+	if (current_path.length === 1) {
+		res.redirect(`/filemanager`)
+		console.log("NIE WIEM" + redirectPath)
+	}
+	else {
+		console.log(redirectPath)
+		res.redirect(`/filemanager?name=${redirectPath}`)
+	}
 })
 
 app.get('/downloadFile', (req, res) => {
@@ -166,24 +182,24 @@ app.get('/downloadFile', (req, res) => {
 		res.download(filepath, (err) => {
 			if (err) {
 				console.error('Błąd podczas pobierania pliku:', err);
-				return res.status(500).send('Błąd podczas pobierania pliku.'); 
+				return res.status(500).send('Błąd podczas pobierania pliku.');
 			}
 		});
 	} else {
 		res.status(404).send('Plik nie istnieje.');
 	}
 });
-app.get('/zipFolder', (req, res) => { 
+app.get('/zipFolder', (req, res) => {
 	const folderPath = path.join(__dirname, 'files', req.query.name);
 
 	if (fs.existsSync(folderPath) && fs.lstatSync(folderPath).isDirectory()) {
-		
+
 		res.setHeader('Content-Type', 'application/zip');
 		res.setHeader('Content-Disposition', `attachment; filename="${req.query.name}.zip"`);
 
 
 		const archive = archiver('zip', {
-			zlib: { level: 9 } 
+			zlib: { level: 9 }
 		});
 
 
@@ -213,7 +229,15 @@ app.get('/zipFolder', (req, res) => {
 
 
 app.post('/uploadFiles', (req, res) => {
+	console.log(current_path)
+	// let uploadDir = path.join(__dirname, 'files')
 	const uploadDir = path.join(__dirname, 'files', current_path)
+	console.log('current'+current_path)
+	// if (current_path.length === 1) {
+	// 	uploadDir = path.join(__dirname, 'files')
+	// }
+	// else {
+	// }
 
 	let form = new formidable.IncomingForm()
 	form.uploadDir = uploadDir
@@ -226,7 +250,7 @@ app.post('/uploadFiles', (req, res) => {
 
 		if (fs.existsSync(filePath)) {
 			const ext = path.extname(originalName)
-			const nameWithoutExt = path.basename(originalName, ext) 
+			const nameWithoutExt = path.basename(originalName, ext)
 			let counter = 1
 
 			while (fs.existsSync(path.join(uploadDir, `${nameWithoutExt}(${counter})${ext}`))) {
@@ -277,8 +301,8 @@ app.post('/addFile', (req, res) => {
 
 app.post('/renameFolder', (req, res) => {
 	const basePath = path.join(__dirname, 'files')
-	const root = req.body.root 
-	const newFolderName = req.body.name 
+	const root = req.body.root
+	const newFolderName = req.body.name
 
 	const oldPath = path.join(basePath, root)
 	const parentPath = path.dirname(root)
@@ -290,10 +314,10 @@ app.post('/renameFolder', (req, res) => {
 				console.error(err)
 				return res.status(500).send('Błąd podczas zmiany nazwy folderu')
 			}
-				const redirect = `/filemanager?name=${parentPath.replace(/\/{2,}/g, '/')}/${newFolderName}`
-				console.log(redirect);
-				console.log(redirect.replace(/\/{2,}/g, '/'));
-				res.redirect(redirect.replace(/\/{2,}/g, '/'))
+			const redirect = `/filemanager?name=${parentPath.replace(/\/{2,}/g, '/')}/${newFolderName}`
+			console.log(redirect);
+			console.log(redirect.replace(/\/{2,}/g, '/'));
+			res.redirect(redirect.replace(/\/{2,}/g, '/'))
 		})
 	} else {
 		res.status(400).send('Folder o podanej nazwie już istnieje')
@@ -304,8 +328,8 @@ app.post('/renameFolder', (req, res) => {
 
 
 app.get("*", function (req, res) {
-        res.render('error.hbs')
-    })
+	res.render('error.hbs')
+})
 
 // //to zawsze na końcu
 // app.listen(PORT, function () {

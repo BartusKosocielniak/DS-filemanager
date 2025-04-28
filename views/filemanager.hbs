@@ -1,11 +1,13 @@
-<h1 class='second'>File manager cz.2</h1>
-{{!-- <p>{{root}} </p> --}}
-<a href="/">home</a>
-{{#each paths}}
-->
-  <a href="/filemanager?name={{this.path}}">{{this.name}}</a>
+	<div class="header">
+		<h1 class='second'>File manager cz.2</h1>
+		{{!-- <p>{{root}} </p> --}}
+		<a href="/">home</a>
+		{{#each paths}}
+		->
+		<a href="/filemanager?name={{this.path}}">{{this.name}}</a>
 
-{{/each}}
+		{{/each}}
+	</div>
 <div class='wrapper'>
 	<dialog class='dialog-new-folder'>
 		<h2>New folder name</h2>
@@ -54,6 +56,8 @@
 			<button class='add-new-file-btn button'>New file</button>
 			{{#if paths}}
 			<button class='rename-folder button'>Rename folder</button>
+			{{else}}
+			<button class='rename-folder button' style="display: none;">Rename folder</button>
 			{{/if}}
 		</div>
 		<div class='upload'>
