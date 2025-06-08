@@ -1,5 +1,5 @@
 	<div class="header">
-		<h1 class='second'>File manager cz.2</h1>
+		<h1 class='second'>File manager cz.3</h1>
 		{{!-- <p>{{root}} </p> --}}
 		<a href="/">home</a>
 		{{#each paths}}
@@ -35,9 +35,8 @@
 				<button type='button' class='button dialog-new-file-cancel'>Cancel</button>
 				<select name="extension" id="extension">
 					<option value=".css">.css</option>
-					<option value=".css">.css</option>
-					<option value=".css">.css</option>
-					<option value=".css">.css</option>
+					<option value=".css">.json</option>
+					<option value=".css">.html</option>
 				</select>
 			</div>
 		</form>
@@ -98,6 +97,7 @@
 						{{!-- <a href='/deleteFolder?name={{../root}}'>[x]</a> --}}
 						<a href="/deleteFolder?name={{../root}}/{{this}}">[x]</a>
 						<a href="/zipFolder?name={{../root}}/{{this}}">[v]</a>
+						<a href="/zipFolder?name={{../root}}/{{this}}">[edit]</a>
 						</div>
 					</div>
 				{{/each}}

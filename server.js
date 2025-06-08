@@ -276,7 +276,7 @@ app.post('/uploadFiles', (req, res) => {
 
 app.post('/addFile', (req, res) => {
 	const basePath = path.join(__dirname, 'files')
-	const baseName = req.body.name
+	const baseName = req.body.name + req.body.extension
 
 	const ext = path.extname(baseName)
 	const nameWithoutExt = path.basename(baseName, ext)
