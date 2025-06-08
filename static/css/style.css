@@ -96,7 +96,7 @@ dialog[open] {
 
 .box-files .grid-container {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0px, 50%)); /* 4 kolumny */
+	grid-template-columns: repeat(1, minmax(0px, 100%)); /* 4 kolumny */
 	gap: 20px;
 	padding: 20px;
 	box-sizing: border-box;

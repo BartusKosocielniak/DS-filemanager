@@ -79,9 +79,7 @@
 
 	<div class='main'>
 		<div class='box-files'>
-			<div class='topbar'>
-				<h3>Folders</h3>
-			</div>
+
 			<div class='grid-container'>
 				{{#each folders}}
 					<div class='item'>
@@ -100,13 +98,6 @@
 						</div>
 					</div>
 				{{/each}}
-			</div>
-		</div>
-		<div class='box-files'>
-			<div class='topbar'>
-				<h3>Files</h3>
-			</div>
-			<div class='grid-container'>
 				{{#each files}}
 					<div class='item'>
 						<div class="svg-image">
@@ -185,4 +176,44 @@
       uploadBtn.disabled = count === 0;
       uploadBtn.style.backgroundColor='#4c50ff'
     });
+
+	document.querySelector(".box-files").ondrop = function (e) {
+	e.preventDefault();
+	e.stopPropagation();
+
+	console.log("drop na divie");
+
+	const files = e.dataTransfer.files;
+	if (files.length === 0) return;
+
+	const fd = new FormData();
+
+	// Dodaj wszystkie pliki
+	for (let i = 0; i < files.length; i++) {
+		fd.append('files', files[i]);
+	}
+
+	// Dodaj root (z hidden inputa formularza)
+	const root = document.querySelector("#uploadForm input[name='root']").value;
+	fd.append("root", root);
+
+	// Wyślij fetch
+	fetch("/uploadFiles", {
+		method: "POST",
+		body: fd
+	})
+	.then(res => res.text())
+	.then(data => {
+		alert("Upload zakończony");
+		location.reload(); // odśwież stronę po uploadzie
+	})
+	.catch(err => {
+		console.error("Błąd podczas uploadu:", err);
+	});
+};
+
+document.querySelector(".box-files").ondragover = function (e) {
+	e.preventDefault();
+};
+
 </script>
