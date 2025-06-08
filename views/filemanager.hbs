@@ -29,15 +29,15 @@
 			<div class='flex-input'>
 				<input type='text' name='name' id='name' />
 				<input type="hidden" name="root" id="root" value="{{root}}" />
+				<select name="extension" id="extension">
+					<option value=".css">.css</option>
+					<option value=".json">.json</option>
+					<option value=".html">.html</option>
+				</select>
 			</div>
 			<div>
 				<button type='submit' class='button'>Create</button>
 				<button type='button' class='button dialog-new-file-cancel'>Cancel</button>
-				<select name="extension" id="extension">
-					<option value=".css">.css</option>
-					<option value=".css">.json</option>
-					<option value=".css">.html</option>
-				</select>
 			</div>
 		</form>
 	</dialog>
@@ -97,7 +97,6 @@
 						{{!-- <a href='/deleteFolder?name={{../root}}'>[x]</a> --}}
 						<a href="/deleteFolder?name={{../root}}/{{this}}">[x]</a>
 						<a href="/zipFolder?name={{../root}}/{{this}}">[v]</a>
-						<a href="/zipFolder?name={{../root}}/{{this}}">[edit]</a>
 						</div>
 					</div>
 				{{/each}}
@@ -121,6 +120,7 @@
 						{{!-- <a href='/deleteFile?name={{../root}}'>[x]</a> --}}
 						<a href='/deleteFile?name={{../root}}/{{this}}'>[x]</a>
 						<a href='/downloadFile?name={{../root}}/{{this}}'>[v]</a>
+						<a href="/showfile?name={{../root}}/{{this}}">[edit]</a>
 						</div>
 					</div>
 				{{/each}}
