@@ -70,7 +70,7 @@ closeRenameFile.addEventListener("click", () => {
 const area = document.getElementById("textarea");
 const lineNumber = document.querySelector(".line-numbers");
 
-// Funkcja do rysowania numeracji linii
+
 function updateLineNumbers() {
     const linesCount = area.value.split("\n").length;
     let lineNumberHTML = '';
@@ -80,24 +80,20 @@ function updateLineNumbers() {
     lineNumber.innerHTML = lineNumberHTML;
 }
 
-// Wywołaj numerację od razu przy załadowaniu strony
 updateLineNumbers();
 
-// Aktualizacja numeracji po każdym wpisie w textarea
 area.addEventListener('input', () => {
     updateLineNumbers();
 });
 
-// Konfiguracja kolorów i tła
 const configuration = {
     colors: ['white', 'black', 'blue'],
     backgroundColors: ['blue', 'white', 'black']
 };
 
 let fontSize = 10;
-let colorIndex = 0; // indeks do tablic colors i backgroundColors
+let colorIndex = 0;
 
-// Przypisanie początkowych kolorów z konfiguracji
 let color = configuration.colors[colorIndex];
 let backgroundColor = configuration.backgroundColors[colorIndex];
 
@@ -115,35 +111,31 @@ function applyColors() {
     area.style.backgroundColor = backgroundColor;
 }
 
-// Obsługa kliknięcia "+" (zwiększ font)
 increaseBtn.addEventListener('click', (e) => {
     e.preventDefault();
     fontSize += 1;
     updateFontSize();
 });
 
-// Obsługa kliknięcia "-" (zmniejsz font)
 decreaseBtn.addEventListener('click', (e) => {
     e.preventDefault();
     fontSize = Math.max(1, fontSize - 1);
     updateFontSize();
 });
 
-// Obsługa kliknięcia "Colors" - cykliczna zmiana kolorów
+
 changeColorsBtn.addEventListener('click', (e) => {
     e.preventDefault();
-    // Zwiększamy indeks i bierzemy modulo długości tablic
     colorIndex = (colorIndex + 1) % configuration.colors.length;
     color = configuration.colors[colorIndex];
     backgroundColor = configuration.backgroundColors[colorIndex];
     applyColors();
 });
 
-// Ustawienia początkowe
+
 updateFontSize();
 applyColors();
 
-// Funkcja ustawiająca style z konfiguracji (np. po fetchu)
 function applyConfig(config) {
     if (config.fontSize) fontSize = config.fontSize;
     if (typeof config.colorIndex === 'number') colorIndex = config.colorIndex;
@@ -154,14 +146,12 @@ function applyConfig(config) {
     applyColors();
 }
 
-// Pobierz config z serwera przy załadowaniu strony i zastosuj
 fetch('/getConfig')
     .then(res => {
         if (!res.ok) throw new Error('Błąd pobierania config');
         return res.json();
     })
     .then(config => {
-        // Dla bezpieczeństwa możesz tutaj przypisać colorIndex jeśli jest w config
         if (typeof config.colorIndex === 'number') {
             colorIndex = config.colorIndex;
             color = configuration.colors[colorIndex] || config.color || color;
@@ -175,13 +165,13 @@ fetch('/getConfig')
         console.warn('Nie udało się załadować config:', err);
     });
 
-// Obsługa zapisu configu po kliknięciu "Save config"
+
 document.querySelector('.save-config-btn').addEventListener('click', (e) => {
     e.preventDefault();
 
     const configToSave = {
         fontSize,
-        colorIndex,    // zapisujemy indeks koloru
+        colorIndex,  
         color,
         backgroundColor
     };

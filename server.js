@@ -77,7 +77,6 @@ app.get('/', function (req, res) {
 app.get('/filemanager', function (req, res) {
 	let dirPath = ''
 	let currentPath = ''
-	// console.log('kurwa' + req.query.name)
 	if (req.query.name != undefined) {
 		current_path = req.query.name
 		dirPath = path.join(__dirname, 'files', req.query.name)
@@ -155,7 +154,6 @@ app.post('/addFolder', (req, res) => {
 	const basePath = path.join(__dirname, 'files')
 	const baseName = req.body.name
 	let folderName = baseName
-	// console.log("dupa cyce" + req.body.root);
 	let folderPath = path.join(basePath, req.body.root, folderName)
 	let counter = 1
 
@@ -203,7 +201,7 @@ app.get('/deleteFile', (req, res) => {
 	//mozna to lepeij
 	if (current_path.length === 1) {
 		res.redirect(`/filemanager`)
-		console.log('NIE WIEM' + redirectPath)
+		// console.log('NIE WIEM' + redirectPath)
 	} else {
 		console.log(redirectPath)
 		res.redirect(`/filemanager?name=${redirectPath}`)
@@ -342,8 +340,8 @@ app.post('/renameFolder', (req, res) => {
 				return res.status(500).send('Błąd podczas zmiany nazwy folderu')
 			}
 			const redirect = `/filemanager?name=${parentPath.replace(/\/{2,}/g, '/')}/${newFolderName}`
-			console.log(redirect)
-			console.log(redirect.replace(/\/{2,}/g, '/'))
+			// console.log(redirect)
+			// console.log(redirect.replace(/\/{2,}/g, '/'))
 			res.redirect(redirect.replace(/\/{2,}/g, '/'))
 		})
 	} else {
@@ -420,12 +418,13 @@ app.post('/renameFile', (req, res) => {
 	const basePath = path.join(__dirname, 'files');
 
 	const fullOldPath = path.join(basePath, req.body.root);  // np. 'folder1/plik.html'
-	const oldName = path.basename(fullOldPath);              // np. 'plik.html'
-	const parentFolder = path.dirname(fullOldPath);          // np. 'folder1'
+	const oldName = path.basename(fullOldPath); 
+	const parentFolder = path.dirname(fullOldPath);
 
-	const newName = req.body.name;                           // np. 'nowy_plik'
-	const newExt = req.body.extension || path.extname(oldName);  // np. '.css' lub wyciągnięte z aktualnej nazwy
-	const fullNewName = newName + newExt;                    // np. 'nowy_plik.css'
+	const newName = req.body.name;
+	// const newExt = req.body.extension || path.extname(oldName);  
+	const newExt = req.body.extension;  
+	const fullNewName = newName + newExt;                   
 
 	const newPath = path.join(parentFolder, fullNewName);  
 
@@ -450,9 +449,6 @@ app.get('*', function (req, res) {
 // 	console.log('start serwera na porcie ' + PORT)
 // })
 // const PORT = 3000;
-app.listen(PORT, '0.0.0.0', () => {
-	console.log(`Serwer działa na porcie ${PORT}`)
-})
 
 function addContent(extension) {
 	// let content = ``;
@@ -461,3 +457,7 @@ function addContent(extension) {
 	else if (extension == '.json') return jsonTemplate
 	else return ``
 }
+
+app.listen(PORT, '0.0.0.0', () => {
+	console.log(`Serwer działa na porcie ${PORT}`)
+})
