@@ -359,6 +359,7 @@ app.get('/showfile', function (req, res) {
 		const context = {
 			area: data.toString(),
 			root: req.query.name.replace(/\/{2,}/g, '/'),
+			path: req.query.name.replace(/\/[^\/]*$/, ''),
 		}
 		console.log(context.root);
 		res.render('edytor.hbs', context)
@@ -445,9 +446,9 @@ app.get('*', function (req, res) {
 })
 
 // //to zawsze na końcu
-// app.listen(PORT, function () {
-// 	console.log('start serwera na porcie ' + PORT)
-// })
+app.listen(PORT, function () {
+	console.log('start serwera na porcie ' + PORT)
+})
 // const PORT = 3000;
 
 function addContent(extension) {
@@ -458,6 +459,6 @@ function addContent(extension) {
 	else return ``
 }
 
-app.listen(PORT, '0.0.0.0', () => {
-	console.log(`Serwer działa na porcie ${PORT}`)
-})
+// app.listen(PORT, '0.0.0.0', () => {
+// 	console.log(`Serwer działa na porcie ${PORT}`)
+// })
