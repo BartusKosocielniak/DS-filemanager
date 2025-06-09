@@ -1,13 +1,13 @@
-	<div class="header">
-		<h1 class='second'>File manager cz.3</h1>
-		{{!-- <p>{{root}} </p> --}}
-		<a href="/">home</a>
-		{{#each paths}}
-		->
-		<a href="/filemanager?name={{this.path}}">{{this.name}}</a>
+<div class="header">
+	<h1 class='second'>File manager cz.3</h1>
+	{{!-- <p>{{root}} </p> --}}
+	<a href="/">home</a>
+	{{#each paths}}
+	->
+	<a href="/filemanager?name={{this.path}}">{{this.name}}</a>
 
-		{{/each}}
-	</div>
+	{{/each}}
+</div>
 <div class='wrapper'>
 	<dialog class='dialog-new-folder'>
 		<h2>New folder name</h2>
@@ -74,7 +74,7 @@
 			</form>
 		</div>
 		{{! <div class='select-files button'>Select files to upload</div>
-			<div class='upload-files button'>Upload</div> }}
+		<div class='upload-files button'>Upload</div> }}
 	</div>
 
 	<div class='main'>
@@ -82,11 +82,11 @@
 
 			<div class='grid-container'>
 				{{#each folders}}
-					<div class='item'>
-						<div class="svg-image">
+				<div class='item'>
+					<div class="svg-image">
 						<img src="/svg/file-directory-svgrepo-com.svg" alt="Ikona" width="50" height="50" />
-						</div>
-						<div class="file-name">
+					</div>
+					<div class="file-name">
 						{{!-- <form action="/filemanager?name="></form> --}}
 						{{!-- {{this}} --}}
 						{{!-- przerob --}}
@@ -95,25 +95,25 @@
 						{{!-- <a href='/deleteFolder?name={{../root}}'>[x]</a> --}}
 						<a href="/deleteFolder?name={{../root}}/{{this}}">[x]</a>
 						<a href="/zipFolder?name={{../root}}/{{this}}">[v]</a>
-						</div>
 					</div>
+				</div>
 				{{/each}}
 				{{#each files}}
-					<div class='item'>
-						<div class="svg-image">
+				<div class='item'>
+					<div class="svg-image">
 						<img src="/svg/{{getFileExtension this}}-svgrepo-com.svg" alt="Ikona" width="50" height="50" />
-						 {{!-- {{getFileExtension this}} --}}
+						{{!-- {{getFileExtension this}} --}}
 
-						</div>
-						<div class="file-name">
+					</div>
+					<div class="file-name">
 						{{this}}
 						{{!-- przerob --}}
 						{{!-- <a href='/deleteFile?name={{../root}}'>[x]</a> --}}
 						<a href='/deleteFile?name={{../root}}/{{this}}'>[x]</a>
 						<a href='/downloadFile?name={{../root}}/{{this}}'>[v]</a>
 						<a href="/showfile?name={{../root}}/{{this}}">[edit]</a>
-						</div>
 					</div>
+				</div>
 				{{/each}}
 			</div>
 		</div>
@@ -121,97 +121,117 @@
 </div>
 
 <script>
-  const dialogNewFolder = document.querySelector('.dialog-new-folder');
-  const dialogNewFile = document.querySelector('.dialog-new-file');
-  const dialogRenameFolder = document.querySelector('.dialog-rename-folder');
+	const dialogNewFolder = document.querySelector('.dialog-new-folder');
+	const dialogNewFile = document.querySelector('.dialog-new-file');
+	const dialogRenameFolder = document.querySelector('.dialog-rename-folder');
 
-  const openNewFolderBtn = document.querySelector('.add-new-folder-btn');
-  const closeNewFolderBtn = document.querySelector('.dialog-new-folder-cancel');
+	const openNewFolderBtn = document.querySelector('.add-new-folder-btn');
+	const closeNewFolderBtn = document.querySelector('.dialog-new-folder-cancel');
 
-  const openNewFileBtn = document.querySelector('.add-new-file-btn');
-  const closeNewFileBtn = document.querySelector('.dialog-new-file-cancel');
+	const openNewFileBtn = document.querySelector('.add-new-file-btn');
+	const closeNewFileBtn = document.querySelector('.dialog-new-file-cancel');
 
-  const openRenameFolder = document.querySelector('.rename-folder');
-  const closeRenameFolder = document.querySelector('.dialog-rename-folder-cancel');
+	const openRenameFolder = document.querySelector('.rename-folder');
+	const closeRenameFolder = document.querySelector('.dialog-rename-folder-cancel');
 
-  // Otwórz dialog tworzenia folderu
-  openNewFolderBtn.addEventListener("click", () => {
-    dialogNewFolder.showModal();
-  });
+	// Otwórz dialog tworzenia folderu
+	openNewFolderBtn.addEventListener("click", () => {
+		dialogNewFolder.showModal();
+	});
 
-  // Zamknij dialog tworzenia folderu
-  closeNewFolderBtn.addEventListener("click", () => {
-    dialogNewFolder.close();
-  });
+	// Zamknij dialog tworzenia folderu
+	closeNewFolderBtn.addEventListener("click", () => {
+		dialogNewFolder.close();
+	});
 
-  // Otwórz dialog tworzenia pliku
-  openNewFileBtn.addEventListener("click", () => {
-    dialogNewFile.showModal();
-  });
+	// Otwórz dialog tworzenia pliku
+	openNewFileBtn.addEventListener("click", () => {
+		dialogNewFile.showModal();
+	});
 
-  // Zamknij dialog tworzenia pliku
-  closeNewFileBtn.addEventListener("click", () => {
-    dialogNewFile.close();
-  });
+	// Zamknij dialog tworzenia pliku
+	closeNewFileBtn.addEventListener("click", () => {
+		dialogNewFile.close();
+	});
 
-  openRenameFolder.addEventListener("click", () => {
-    dialogRenameFolder.showModal();
-  });
+	openRenameFolder.addEventListener("click", () => {
+		dialogRenameFolder.showModal();
+	});
 
-  // Zamknij dialog tworzenia pliku
-  closeRenameFolder.addEventListener("click", () => {
-    dialogRenameFolder.close();
-  });
+	// Zamknij dialog tworzenia pliku
+	closeRenameFolder.addEventListener("click", () => {
+		dialogRenameFolder.close();
+	});
 
 
-    const fileInput = document.getElementById('fileInput');
-    const uploadBtn = document.querySelector('.btn-upload-files');
-	document.querySelector('.btn-select-files').addEventListener('click', () =>{
+	const fileInput = document.getElementById('fileInput');
+	const uploadBtn = document.querySelector('.btn-upload-files');
+	document.querySelector('.btn-select-files').addEventListener('click', () => {
 		document.getElementById('fileInput').click()
 	})
 
-    fileInput.addEventListener('change', () => {
-      const count = fileInput.files.length;
-      uploadBtn.innerText = `upload ${count} file${count !== 1 ? 's' : ''}`;
-      uploadBtn.disabled = count === 0;
-      uploadBtn.style.backgroundColor='#4c50ff'
-    });
+	fileInput.addEventListener('change', () => {
+		const count = fileInput.files.length;
+		uploadBtn.innerText = `upload ${count} file${count !== 1 ? 's' : ''}`;
+		uploadBtn.disabled = count === 0;
+		uploadBtn.style.backgroundColor = '#4c50ff'
+	});
 
 	document.querySelector(".box-files").ondrop = function (e) {
-	e.preventDefault();
-	e.stopPropagation();
+		e.preventDefault();
+		e.stopPropagation();
 
-	console.log("drop na divie");
+		console.log("drop na divie");
+		document.querySelector(".box-files").style.backgroundColor = "#ecf0f1"
+		const files = e.dataTransfer.files;
+		if (files.length === 0) return;
 
-	const files = e.dataTransfer.files;
-	if (files.length === 0) return;
+		const fd = new FormData();
 
-	const fd = new FormData();
+		for (let i = 0; i < files.length; i++) {
+			fd.append('files', files[i]);
+		}
 
-	for (let i = 0; i < files.length; i++) {
-		fd.append('files', files[i]);
+		const root = document.querySelector("#uploadForm input[name='root']").value;
+		fd.append("root", root);
+
+
+		fetch("/uploadFiles", {
+			method: "POST",
+			body: fd
+		})
+			.then(res => res.text())
+			.then(data => {
+				alert("Upload zakończony");
+				location.reload();
+			})
+			.catch(err => {
+				console.error("Błąd podczas uploadu:", err);
+			});
+	};
+
+	document.querySelector(".box-files").ondragover = function (e) {
+		e.preventDefault();
+	};
+	document.querySelector(".box-files").ondragenter = function (e) {
+		console.log("drag enter na divie")
+		e.stopPropagation();
+		e.preventDefault();
 	}
 
-	const root = document.querySelector("#uploadForm input[name='root']").value;
-	fd.append("root", root);
+	document.querySelector(".box-files").ondragover = function (e) {
+		console.log("drag over na divie")
+		document.querySelector(".box-files").style.backgroundColor = "black"
+		e.stopPropagation();
+		e.preventDefault();
+	}
 
+	document.querySelector(".box-files").ondragleave = function (e) {
+		document.querySelector(".box-files").style.backgroundColor = "#ecf0f1"
+		console.log("dragleave na divie")
+		e.stopPropagation();
+		e.preventDefault();
 
-	fetch("/uploadFiles", {
-		method: "POST",
-		body: fd
-	})
-	.then(res => res.text())
-	.then(data => {
-		alert("Upload zakończony");
-		location.reload();
-	})
-	.catch(err => {
-		console.error("Błąd podczas uploadu:", err);
-	});
-};
-
-document.querySelector(".box-files").ondragover = function (e) {
-	e.preventDefault();
-};
+	}
 
 </script>

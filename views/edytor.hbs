@@ -154,8 +154,10 @@ fetch('/getConfig')
     .then(config => {
         if (typeof config.colorIndex === 'number') {
             colorIndex = config.colorIndex;
-            color = configuration.colors[colorIndex] || config.color || color;
-            backgroundColor = configuration.backgroundColors[colorIndex] || config.backgroundColor || backgroundColor;
+            {{!-- color = configuration.colors[colorIndex] || config.color || color; --}}
+            color = config.color ;
+            {{!-- backgroundColor = configuration.backgroundColors[colorIndex] || config.backgroundColor || backgroundColor; --}}
+            backgroundColor = config.backgroundColor ;
         }
         if (config.fontSize) fontSize = config.fontSize;
         applyConfig(config);
