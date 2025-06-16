@@ -46,6 +46,11 @@ const jsonTemplate = `
     "isActive": true
   },
 `
+const effects = [
+    { name: "grayscale" },
+    { name: "invert" },
+    { name: "sepia" }
+]
 
 app.use(
 	express.urlencoded({
@@ -350,19 +355,33 @@ app.post('/renameFolder', (req, res) => {
 })
 
 app.get('/showfile', function (req, res) {
+
 	const filepath = path.join('files', req.query.name)
 	// context = {}
 
 	fs.readFile(path.join('.', filepath), (err, data) => {
 		if (err) throw err
 		// console.log(data.toString())
-		const context = {
-			area: data.toString(),
-			root: req.query.name.replace(/\/{2,}/g, '/'),
-			path: req.query.name.replace(/\/[^\/]*$/, ''),
+		if(filepath.slice(-3) === "jpg" || filepath.slice(-3) === "png"){
+			console.log("jest to grafika")
+			const context = {
+				area: data.toString(),
+				effects: effects, 
+				root: req.query.name.replace(/\/{2,}/g, '/'),
+				path: req.query.name.replace(/\/[^\/]*$/, ''),
+			}
+			res.render('image.hbs', context)
+		}else{
+			const context = {
+				area: data.toString(),
+				root: req.query.name.replace(/\/{2,}/g, '/'),
+				path: req.query.name.replace(/\/[^\/]*$/, ''),
+			}
+			console.log(context.root);
+			res.render('edytor.hbs', context)
 		}
-		console.log(context.root);
-		res.render('edytor.hbs', context)
+
+
 	})
 
 	// context = ''

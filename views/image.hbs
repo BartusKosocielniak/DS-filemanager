@@ -1,0 +1,198 @@
+<div class="header">
+
+    <!-- in context -->
+    <h1 class='second'>File manager cz.3</h1>
+    <!-- <p>preview path -> {{root}} </p> -->
+    <!-- <a href="/">home</a> -->
+    <!-- <p href="/filemanager?name={{root}}">{{root}}</p> -->
+</div>
+<div class='wrapper'>
+    <dialog class='dialog-rename-file'>
+        <h2>Rename folder name</h2>
+        <form action='/renameFile' method='post'>
+            <div class='flex-input'>
+                <input type='text' name='name' id='name' />
+                <input type="hidden" name="root" id="root" value="{{root}}" />
+                <select name="extension" id="extension">
+					<option value=".css">.css</option>
+					<option value=".json">.json</option>
+					<option value=".html">.html</option>
+				</select>
+            </div>
+            <div>
+                <button type='submit' class='button'>Rename</button>
+                <button type='button' class='button dialog-rename-file-cancel'>Cancel</button>
+            </div>
+        </form>
+    </dialog>
+    <div class='aside'>
+
+        <div class="create-element">
+            <button class='change-increase-font-size-btn button'>+</button>
+            <button class='change-colors-btn button'>Colors</button>
+            <button class='change-increase-font-size-btn button'>-</button>
+            <button class='save-config-btn button'>Save config</button>
+            <button class='rename-file-btn button'>Rename file</button>
+        </div>
+    </div>
+
+    <div class='main'>
+        <a href="/filemanager?name={{path}}">preview path -> {{root}} </a>
+        <form action="/updateFile" method="post">
+            <div class="show-file">
+                <!-- <div class="line-numbers"><p>1</p><p>2</p></div> -->
+                <div class="line-numbers"></div>
+                <div class="textarea-wrapp">
+                    <textarea name="textarea" id="textarea">{{area}}</textarea>
+                </div>
+                <input type="hidden" name="root" id="root" value="{{root}}" />
+            </div>
+            <button type='submit' class='button save-btn'>Save</button>
+        </form>
+    </div>
+</div>
+
+<script>
+
+    // Dialog rename file
+const dialogRenameFile = document.querySelector('.dialog-rename-file');
+const openRenameFile = document.querySelector('.rename-file-btn');
+const closeRenameFile = document.querySelector('.dialog-rename-file-cancel');
+
+openRenameFile.addEventListener("click", () => {
+    dialogRenameFile.showModal();
+});
+
+closeRenameFile.addEventListener("click", () => {
+    dialogRenameFile.close();
+});
+
+const area = document.getElementById("textarea");
+const lineNumber = document.querySelector(".line-numbers");
+
+
+function updateLineNumbers() {
+    const linesCount = area.value.split("\n").length;
+    let lineNumberHTML = '';
+    for (let i = 1; i <= linesCount; i++) {
+        lineNumberHTML += `<p>${i}</p>`;
+    }
+    lineNumber.innerHTML = lineNumberHTML;
+}
+
+updateLineNumbers();
+
+area.addEventListener('input', () => {
+    updateLineNumbers();
+});
+
+const configuration = {
+    colors: ['white', 'black', 'blue'],
+    backgroundColors: ['blue', 'white', 'black']
+};
+
+let fontSize = 10;
+let colorIndex = 0;
+
+let color = configuration.colors[colorIndex];
+let backgroundColor = configuration.backgroundColors[colorIndex];
+
+const increaseBtn = document.querySelectorAll('.change-increase-font-size-btn')[0]; // +
+const decreaseBtn = document.querySelectorAll('.change-increase-font-size-btn')[1]; // -
+const changeColorsBtn = document.querySelector('.change-colors-btn'); // Colors
+
+function updateFontSize() {
+    area.style.fontSize = fontSize + 'px';
+    lineNumber.style.fontSize = fontSize + 'px';
+}
+
+function applyColors() {
+    area.style.color = color;
+    area.style.backgroundColor = backgroundColor;
+}
+
+increaseBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    fontSize += 1;
+    updateFontSize();
+});
+
+decreaseBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    fontSize = Math.max(1, fontSize - 1);
+    updateFontSize();
+});
+
+
+changeColorsBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    colorIndex = (colorIndex + 1) % configuration.colors.length;
+    color = configuration.colors[colorIndex];
+    backgroundColor = configuration.backgroundColors[colorIndex];
+    applyColors();
+});
+
+
+updateFontSize();
+applyColors();
+
+function applyConfig(config) {
+    if (config.fontSize) fontSize = config.fontSize;
+    if (typeof config.colorIndex === 'number') colorIndex = config.colorIndex;
+    if (config.color) color = config.color;
+    if (config.backgroundColor) backgroundColor = config.backgroundColor;
+
+    updateFontSize();
+    applyColors();
+}
+
+fetch('/getConfig')
+    .then(res => {
+        if (!res.ok) throw new Error('Błąd pobierania config');
+        return res.json();
+    })
+    .then(config => {
+        if (typeof config.colorIndex === 'number') {
+            colorIndex = config.colorIndex;
+            {{!-- color = configuration.colors[colorIndex] || config.color || color; --}}
+            color = config.color ;
+            {{!-- backgroundColor = configuration.backgroundColors[colorIndex] || config.backgroundColor || backgroundColor; --}}
+            backgroundColor = config.backgroundColor ;
+        }
+        if (config.fontSize) fontSize = config.fontSize;
+        applyConfig(config);
+        console.log('Config załadowany:', config);
+    })
+    .catch(err => {
+        console.warn('Nie udało się załadować config:', err);
+    });
+
+
+document.querySelector('.save-config-btn').addEventListener('click', (e) => {
+    e.preventDefault();
+
+    const configToSave = {
+        fontSize,
+        colorIndex,  
+        color,
+        backgroundColor
+    };
+
+    fetch('/postConfig', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(configToSave)
+    })
+        .then(res => {
+            if (!res.ok) throw new Error('Błąd zapisu config');
+            return res.json();
+        })
+        .then(data => {
+            alert(data.message || 'Config zapisany pomyślnie');
+        })
+        .catch(err => {
+            alert('Błąd podczas zapisu config: ' + err.message);
+        });
+});
+
+</script>
